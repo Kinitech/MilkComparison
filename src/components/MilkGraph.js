@@ -1,24 +1,25 @@
 import React, {useEffect, useState} from 'react';
 import milk_data from '../assets/milk_data';
+import './MilkGraph.css';
 
 function comparisonSentence(milkType1, milkType2, ratio, key) {
     console.log(milkType1, milkType2, ratio, key)
 
     if (key === 'Land Use ') {
         return (
-            <p><b>{milkType1}</b> uses <b>{ratio}x</b> more land than <b>{milkType2}</b> milk.</p>
+            <p className="comparison-text"><b>{milkType1}</b> uses <b className="ratio-highlight">{ratio}x</b> more land than <b>{milkType2}</b> milk.</p>
         )
     } else if (key === 'Water Use ') {
         return (
-            <p><b>{milkType1}</b> uses <b>{ratio}x</b> more water than <b>{milkType2}</b> milk.</p>
+            <p className="comparison-text"><b>{milkType1}</b> uses <b className="ratio-highlight">{ratio}x</b> more water than <b>{milkType2}</b> milk.</p>
         )
     } else if (key === 'Greenhouse Gas Emissions ') {
         return (
-            <p><b>{milkType1}</b> emits <b>{ratio}x</b> more greenhouse gases than <b>{milkType2}</b> milk.</p>
+            <p className="comparison-text"><b>{milkType1}</b> emits <b className="ratio-highlight">{ratio}x</b> more greenhouse gases than <b>{milkType2}</b> milk.</p>
         )
     } else if (key === 'Eutrophication ') {
         return (
-            <p><b>{milkType1}</b> produces <b>{ratio}x</b> more acidic runoff than <b>{milkType2}</b> milk.</p>
+            <p className="comparison-text"><b>{milkType1}</b> produces <b className="ratio-highlight">{ratio}x</b> more acidic runoff than <b>{milkType2}</b> milk.</p>
         )
     }
 }
@@ -41,10 +42,11 @@ function MilkGraph({ milkType1, milkType2, className}) {
     }
 
     return (
-        <>
+        <div className="milk-graph-wrapper">
             {Object.keys(data1).map((key) => {
                 const maxValue = Math.max(data1[key], data2[key]);
-                const scale = (40 * viewportWidth / 100) / maxValue; // For example, 30vw
+                const maxBarWidth = viewportWidth > 600 ? viewportWidth * 0.5 : viewportWidth * 0.65;
+                const scale = maxBarWidth / maxValue;
 
                 const value1 = data1[key] * scale;
                 const value2 = data2[key] * scale;
@@ -66,25 +68,46 @@ function MilkGraph({ milkType1, milkType2, className}) {
                     comparisonSentence(capitalisedMilkType1, milkType2, ratioFormatted, keyString) :
                     comparisonSentence(capitalisedMilkType2, milkType1, ratioFormatted, keyString);
 
-                return (
-                    <div className={className} key={key}>
-                        <h3>{key}</h3>
-                        <svg width={viewportWidth > 600 ? "45vw" : "80vw"} height="10vw">
-                            {/* First (smaller) bar */}
-                            <rect x="14%" width={firstBar.value} height="3vw" style={{ fill: firstBar.color }} />
-                            <text x={`${firstBar.value + (12 * viewportWidth / 100)}`} y="18%" alignmentBaseline="middle">{firstBar.label}</text>
-                            <text y="18%" alignmentBaseline="middle">{firstBar.name}</text>
+                const barHeight = viewportWidth > 600 ? 40 : 30;
 
-                            {/* Second (larger) bar */}
-                            <rect x="14%" y="50%" width={secondBar.value} height="3vw" style={{ fill: secondBar.color }} />
-                            <text x={secondBar.value + (12 * viewportWidth / 100)} y="68%" alignmentBaseline="middle">{secondBar.label}</text>
-                            <text y="68%" alignmentBaseline="middle">{secondBar.name}</text>
-                        </svg>
+                return (
+                    <div className={`metric-section ${className}`} key={key}>
+                        <h3 className="metric-title">{key}</h3>
+                        <div className="bar-chart-container">
+                            <div className="bar-row">
+                                <span className="bar-label">{firstBar.name}</span>
+                                <div className="bar-wrapper">
+                                    <div
+                                        className="bar"
+                                        style={{
+                                            width: `${value1}px`,
+                                            backgroundColor: firstBar.color,
+                                            height: `${barHeight}px`
+                                        }}
+                                    />
+                                    <span className="bar-value">{firstBar.label}</span>
+                                </div>
+                            </div>
+                            <div className="bar-row">
+                                <span className="bar-label">{secondBar.name}</span>
+                                <div className="bar-wrapper">
+                                    <div
+                                        className="bar"
+                                        style={{
+                                            width: `${value2}px`,
+                                            backgroundColor: secondBar.color,
+                                            height: `${barHeight}px`
+                                        }}
+                                    />
+                                    <span className="bar-value">{secondBar.label}</span>
+                                </div>
+                            </div>
+                        </div>
                         {comparisonStatement}
                     </div>
                 );
             })}
-        </>
+        </div>
     );
 }
 
